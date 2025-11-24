@@ -1,0 +1,66 @@
+﻿@model RegionInfoMap.Models.RegionData;
+@{
+    ViewBag.Title = "Index";
+    Layout = "/Views/Shared/_Layout.cshtml";
+}
+<h1>@Model.Name</h1>
+<h3></h3>
+<input  id="all" value="@ViewBag.RegionInfo" hidden />
+
+    @foreach(KeyValuePair<string,CategoryData> category in Model.Categories)
+    {
+        <h1>@category.Key</h1>
+       <table class="table-bordered">
+
+           <thead>
+               
+               <tr>
+                <th>Название</th>
+                <th>Стоимость</th>
+               </tr>             
+           </thead>
+            @foreach (KeyValuePair<string, double> item in @category.Value.Items)
+            {
+                <tr>
+                    <td>@item.Key</td>
+                    <td>@item.Value</td>
+                </tr>
+
+            }
+             </table>
+
+    }
+<div>
+    <canvas id="myChart" height="400" width="400"></canvas>
+</div>
+
+   <script>
+       var dataj ="["+ document.getElementById('all').value+"]";
+            var data = JSON.parse(dataj);
+            var categories = Object.keys(data[0]);
+            var values = Object.values(data[0]).map(category => Object.keys(category.Items).reduce((sum, item) => sum + category.Items[item], 0));
+
+    var ctx = document.getElementById('myChart').getContext('2d');
+    var myChart = new Chart(ctx, {
+        type: 'pie',
+        data: {
+            labels: categories,
+            datasets: [{
+                data: values,
+                backgroundColor: [
+                    'rgba(255, 99, 132, 1)',
+                    'rgba(54, 162, 235, 1)',
+                    'rgba(255, 206, 86, 1)',
+                    'rgba(75, 192, 192, 1)',
+                    'rgba(153, 102, 255, 1)',
+                    'rgba(255, 159, 64, 1)'
+                ],
+            }],
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+        }
+    });
+</script>
+
